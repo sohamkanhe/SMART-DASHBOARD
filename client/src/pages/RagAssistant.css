@@ -1,0 +1,212 @@
+.rag-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.rag-header {
+  margin-bottom: 1.5rem;
+}
+
+.rag-header h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+  color: #1a1a2e;
+}
+
+.rag-header p {
+  color: #555;
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+}
+
+.gemini-badge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.gemini-on {
+  background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+  color: #006064;
+  border: 1px solid #80cbc4;
+}
+
+.gemini-off {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffc107;
+}
+
+.rag-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.rag-form textarea {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.rag-form textarea:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.rag-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rag-form button[type='submit'] {
+  padding: 0.65rem 1.6rem;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.rag-form button[type='submit']:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.rag-form button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.example-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.example-label {
+  font-size: 0.82rem;
+  color: #888;
+  font-weight: 600;
+}
+
+.example-chip {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.example-chip:hover {
+  background: #e0e7ff;
+  border-color: #a5b4fc;
+  color: #4338ca;
+}
+
+.rag-error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.rag-answer {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.rag-answer h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  color: #374151;
+}
+
+.rag-answer p {
+  margin: 0;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.sql-block {
+  background: #1e293b;
+  color: #93c5fd;
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  overflow-x: auto;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rag-matches {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.2rem 1.4rem;
+}
+
+.rag-matches h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.8rem;
+  color: #374151;
+}
+
+.results-table-wrap {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.results-table th {
+  background: #e0e7ff;
+  color: #3730a3;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.results-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  color: #374151;
+}
+
+.results-table tbody tr:hover {
+  background: #f0f4ff;
+}

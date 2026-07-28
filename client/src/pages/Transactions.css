@@ -1,0 +1,62 @@
+/* src/pages/Transactions.css */
+.transactions-page-container {
+  padding: 1.5rem;
+}
+
+.transactions-page-container h2 {
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.error-message {
+  color: #ff6b6b;
+  background-color: rgba(255, 107, 107, 0.1);
+  padding: 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.transactions-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.filter-group input {
+  min-width: 220px;
+  background-color: var(--background-light);
+  color: var(--text-primary);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 0.8rem 0.9rem;
+}
+
+.filter-group button,
+.download-button {
+  border: none;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  background: var(--accent-color);
+  color: white;
+  cursor: pointer;
+}
+
+.filter-group button.secondary {
+  background: transparent;
+  border: 1px solid #444;
+}
+
+.download-button {
+  white-space: nowrap;
+}

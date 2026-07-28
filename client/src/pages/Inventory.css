@@ -1,0 +1,126 @@
+.inventory-page {
+  padding: 1.5rem 2rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.inventory-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.inventory-header h2 {
+  margin-bottom: 0.4rem;
+}
+
+.inventory-header p {
+  color: var(--text-secondary);
+}
+
+.inventory-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.inventory-search input,
+.inventory-form input {
+  background: var(--background-light);
+  color: var(--text-primary);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 0.85rem 0.95rem;
+}
+
+.inventory-search button,
+.inventory-form button {
+  background: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+}
+
+.inventory-search .secondary,
+.inventory-form .secondary {
+  background: transparent;
+  border: 1px solid #444;
+}
+
+.inventory-form-card,
+.inventory-table-card {
+  background: var(--background-light);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.inventory-form-card h3,
+.inventory-table-header h3 {
+  margin-bottom: 1rem;
+}
+
+.inventory-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.inventory-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.inventory-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.inventory-table-wrap {
+  overflow-x: auto;
+}
+
+.inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inventory-table th,
+.inventory-table td {
+  padding: 0.9rem;
+  border-bottom: 1px solid #2d2d2d;
+  text-align: left;
+}
+
+.inventory-table th {
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.inventory-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.inventory-actions .danger,
+.inventory-search .secondary,
+.inventory-form .secondary {
+  color: var(--text-primary);
+}
+
+.inventory-error {
+  color: #ff7b7b;
+  background: rgba(255, 123, 123, 0.1);
+  border-radius: 8px;
+  padding: 0.9rem;
+}
+
+.inventory-loading {
+  color: var(--text-secondary);
+}
