@@ -1395,6 +1395,7 @@ def get_sales_forecast():
 def get_product_classification():
     model_type = request.args.get("model", "best")
     rows = fetch_transactions()
+    products_db = fetch_products()
     if not rows:
         return jsonify({"error": "Dataset not found"}), 404
 
@@ -1402,37 +1403,62 @@ def get_product_classification():
         frame = pd.DataFrame(rows)
         frame["Units Sold"] = pd.to_numeric(frame["Units Sold"], errors="coerce").fillna(0)
         frame["Unit Price"] = pd.to_numeric(frame["Unit Price"], errors="coerce").fillna(0)
+        frame["Total Revenue"] = pd.to_numeric(frame["Total Revenue"], errors="coerce").fillna(0)
+
+        # 1. Aggregate sales metrics per product
         product_sales = (
             frame.groupby("Product Name")
             .agg(
                 TotalUnitsSold=("Units Sold", "sum"),
+                TotalRevenue=("Total Revenue", "sum"),
                 AveragePrice=("Unit Price", "mean"),
+                TransactionCount=("Units Sold", "count"),
+                AvgUnitsPerOrder=("Units Sold", "mean"),
                 Category=("Product Category", "first"),
             )
             .reset_index()
         )
-        product_sales["SalesRank"] = product_sales["TotalUnitsSold"].rank(method="first")
-        try:
-            product_sales["Performance"] = pd.qcut(
-                product_sales["SalesRank"],
-                q=3,
-                labels=["Slow-Moving", "Average Seller", "Best Seller"],
-                duplicates="drop",
+
+        # 2. Merge stock inventory data if available
+        if products_db:
+            stock_df = pd.DataFrame(products_db)[["ProductName", "StockQuantity"]].rename(
+                columns={"ProductName": "Product Name"}
             )
-        except Exception:
-            ranks = product_sales["SalesRank"].rank(pct=True)
-            product_sales["Performance"] = pd.cut(
-                ranks,
-                bins=[0, 0.33, 0.66, 1.0],
-                labels=["Slow-Moving", "Average Seller", "Best Seller"],
-                include_lowest=True,
-            )
-        X = product_sales[["Category", "AveragePrice"]]
+            product_sales = pd.merge(product_sales, stock_df, on="Product Name", how="left")
+            product_sales["StockQuantity"] = product_sales["StockQuantity"].fillna(0)
+        else:
+            product_sales["StockQuantity"] = 0
+
+        # 3. Logical Labeling (Revenue-based ABC Pareto Analysis)
+        # Sort by revenue descending
+        product_sales = product_sales.sort_values(by="TotalRevenue", ascending=False).reset_index(drop=True)
+        total_store_revenue = product_sales["TotalRevenue"].sum()
+        if total_store_revenue > 0:
+            product_sales["CumRevenuePct"] = (product_sales["TotalRevenue"].cumsum() / total_store_revenue) * 100
+            
+            def assign_tier(row):
+                if row["CumRevenuePct"] <= 70:
+                    return "Best Seller"
+                elif row["CumRevenuePct"] <= 90:
+                    return "Average Seller"
+                else:
+                    return "Slow-Moving"
+
+            product_sales["Performance"] = product_sales.apply(assign_tier, axis=1)
+        else:
+            product_sales["Performance"] = "Average Seller"
+
+        # 4. Logical Feature Matrix (X)
+        # We use Category, AveragePrice, StockQuantity, TransactionCount, AvgUnitsPerOrder
+        features = ["Category", "AveragePrice", "StockQuantity", "TransactionCount", "AvgUnitsPerOrder"]
+        X = product_sales[features]
         y = product_sales["Performance"]
+
         preprocessor = make_column_transformer(
             (OneHotEncoder(handle_unknown="ignore"), ["Category"]),
-            remainder=make_pipeline(SimpleImputer(strategy="median")),
+            remainder=make_pipeline(SimpleImputer(strategy="median"), StandardScaler()),
         )
+
         X_train, X_test, y_train, y_test = train_test_split(
             X,
             y,
@@ -1440,8 +1466,9 @@ def get_product_classification():
             random_state=42,
             stratify=y if y.nunique() > 1 and y.value_counts().min() > 1 else None,
         )
+
         models = {
-            "Decision Tree": make_pipeline(preprocessor, DecisionTreeClassifier(random_state=42)),
+            "Decision Tree": make_pipeline(preprocessor, DecisionTreeClassifier(random_state=42, max_depth=6)),
             "Logistic Regression": make_pipeline(
                 preprocessor, LogisticRegression(random_state=42, max_iter=1000)
             ),
@@ -1466,6 +1493,9 @@ def get_product_classification():
 
         selected_model = results[final_model_name]["model"]
         selected_accuracy = results[final_model_name]["accuracy"]
+        
+        # Fit model on full data for inference display
+        selected_model.fit(X, y)
         product_sales["PredictedPerformance"] = selected_model.predict(X)
         model_used_name = f"Best ({final_model_name})" if model_type == "best" else final_model_name
         return jsonify(
