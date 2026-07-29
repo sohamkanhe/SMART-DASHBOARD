@@ -1,6 +1,6 @@
 # Smart Dashboard
 
-A shopkeeper dashboard with MySQL-backed products and transactions, inventory CRUD, customer-aware sales tracking, and a Gemini-powered SQL assistant built with LangChain and LangGraph.
+A shopkeeper dashboard with MySQL-backed products and transactions, inventory CRUD, customer-aware sales tracking, and a Gemini-powered Text-to-SQL assistant built with LangChain and LangGraph.
 
 ## What it does
 
@@ -12,7 +12,7 @@ A shopkeeper dashboard with MySQL-backed products and transactions, inventory CR
 - Uses Python for the machine learning models
 - Includes forecast models with linear regression, polynomial regression, decision tree regressor, and random forest regressor
 - Includes product classification with decision tree, logistic regression, and random forest
-- Lets the shopkeeper ask questions in plain English and returns generated SQL plus MySQL results through Gemini
+- Lets the shopkeeper ask questions in plain English, generating read-only MySQL queries dynamically using Gemini AI and returning structured database results
 - Adds chart filters for daily, weekday, monthly, and yearly breakdowns
 
 ## Tech Stack
