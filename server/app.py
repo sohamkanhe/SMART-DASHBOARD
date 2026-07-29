@@ -34,11 +34,6 @@ except ImportError:  # pragma: no cover - dependency is declared in requirements
     errorcode = None
 
 try:
-    import chromadb
-except ImportError:  # pragma: no cover - dependency is declared in requirements.txt
-    chromadb = None
-
-try:
     from langchain_google_genai import ChatGoogleGenerativeAI
     from langchain_core.prompts import ChatPromptTemplate
     from langgraph.graph import END, StateGraph
@@ -56,7 +51,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PRODUCTS_FILE = os.path.join(DATA_DIR, "Products.csv")
 LEGACY_TRANSACTIONS_FILE = os.path.join(DATA_DIR, "Online Sales Data.csv")
-CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
 
 MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))

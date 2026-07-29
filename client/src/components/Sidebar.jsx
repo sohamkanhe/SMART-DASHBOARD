@@ -12,7 +12,7 @@ const navItems = [
   { text: "Classification", icon: <FiTag />, path: "/classification" },
   { text: "Clustering", icon: <FiCircle />, path: "/clustering" },
   { text: "Charts", icon: <FiBarChart2 />, path: "/charts" }, // <-- New Item
-  { text: "RAG Assistant", icon: <FiSearch />, path: "/rag" },
+  { text: "Store Brain Assistant", icon: <FiSearch />, path: "/rag" },
 ];
 
 const Sidebar = () => {
