@@ -300,8 +300,44 @@ def seed_legacy_transactions():
         connection.close()
         return
 
+    # Pool of 25 synthetic recurring customers to simulate realistic repeat purchases
+    customer_pool = [
+        ("Aarav Sharma", "+91 98765 43210", "aarav.sharma@example.com"),
+        ("Priya Patel", "+91 98230 11223", "priya.patel@example.com"),
+        ("Rahul Verma", "+91 99112 33445", "rahul.verma@example.com"),
+        ("Ananya Iyer", "+91 97445 66778", "ananya.iyer@example.com"),
+        ("Vikram Malhotra", "+91 98334 55667", "vikram.m@example.com"),
+        ("Sneha Kulkarni", "+91 96554 77889", "sneha.k@example.com"),
+        ("Rohan Gupta", "+91 99887 11223", "rohan.gupta@example.com"),
+        ("Kavya Joshi", "+91 97112 44556", "kavya.j@example.com"),
+        ("Siddharth Nair", "+91 98990 12345", "sid.nair@example.com"),
+        ("Neha Reddy", "+91 96223 34455", "neha.reddy@example.com"),
+        ("Amitabh Sen", "+91 95443 22110", "amitabh.sen@example.com"),
+        ("Pooja Choudhury", "+91 98776 54321", "pooja.c@example.com"),
+        ("Karan Mehta", "+91 99001 12233", "karan.mehta@example.com"),
+        ("Riya Deshmukh", "+91 97889 01234", "riya.d@example.com"),
+        ("Devendra Rao", "+91 96112 23344", "dev.rao@example.com"),
+        ("Tanvi Saxena", "+91 95223 44556", "tanvi.s@example.com"),
+        ("Manish Kapoor", "+91 98445 66778", "manish.k@example.com"),
+        ("Shreya Mishra", "+91 99334 55667", "shreya.m@example.com"),
+        ("Varun Singhania", "+91 97556 77889", "varun.s@example.com"),
+        ("Deepika Agarwal", "+91 96667 88990", "deepika.a@example.com"),
+        ("Arjun Bajaj", "+91 95778 99001", "arjun.b@example.com"),
+        ("Meera Chatterjee", "+91 98889 00112", "meera.c@example.com"),
+        ("Aditya Roy", "+91 99990 11223", "aditya.roy@example.com"),
+        ("Isha Tripathi", "+91 97001 22334", "isha.t@example.com"),
+        ("Nikhil Bhat", "+91 96112 33445", "nikhil.b@example.com"),
+    ]
+
+    import random
+    rng = random.Random(42)  # Deterministic seed for reproducible seeding
+
     rows = []
-    for _, row in frame.iterrows():
+    for i, (_, row) in enumerate(frame.iterrows()):
+        # Assign customers with varying purchase frequencies (some frequent, some occasional)
+        # Weighted selection to create a natural Pareto distribution of customer value
+        cust = rng.choices(customer_pool, weights=[10, 8, 7, 6, 5] + [1]*20)[0]
+        
         rows.append(
             (
                 datetime.strptime(str(row["Date"]), "%d/%m/%Y").date()
@@ -313,10 +349,10 @@ def seed_legacy_transactions():
                 float(row["UnitPrice"]),
                 float(row["TotalRevenue"]),
                 str(row["PaymentMethod"]).strip(),
-                None,
-                None,
-                None,
-                None,
+                cust[0],
+                cust[1],
+                cust[2],
+                f"Automated order #{i + 10001}",
             )
         )
 
