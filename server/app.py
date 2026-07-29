@@ -1294,16 +1294,27 @@ def build_forecast_frame():
     frame = pd.DataFrame(rows)
     frame["Date"] = pd.to_datetime(frame["Date"], format="%d/%m/%Y")
     frame["Total Revenue"] = pd.to_numeric(frame["Total Revenue"], errors="coerce").fillna(0)
-    daily = frame.groupby("Date", as_index=False)["Total Revenue"].sum().sort_values("Date")
-    daily = daily.rename(columns={"Total Revenue": "TotalRevenue"})
+    frame["Units Sold"] = pd.to_numeric(frame["Units Sold"], errors="coerce").fillna(0)
+    frame["Unit Price"] = pd.to_numeric(frame["Unit Price"], errors="coerce").fillna(0)
+
+    daily = (
+        frame.groupby("Date", as_index=False)
+        .agg(
+            TotalRevenue=("Total Revenue", "sum"),
+            TotalUnitsSold=("Units Sold", "sum"),
+            AvgUnitPrice=("Unit Price", "mean"),
+        )
+        .sort_values("Date")
+    )
     daily["day_index"] = np.arange(len(daily))
+    daily["day_of_week"] = daily["Date"].dt.dayofweek
     return daily
 
 
 def evaluate_regression_models(X_train, X_test, y_train, y_test):
     models = {
         "linear": LinearRegression(),
-        "polynomial": make_pipeline(PolynomialFeatures(degree=3), LinearRegression()),
+        "polynomial": make_pipeline(PolynomialFeatures(degree=2, include_bias=False), LinearRegression()),
         "decision_tree": DecisionTreeRegressor(random_state=42, max_depth=5),
         "random_forest": RandomForestRegressor(random_state=42, n_estimators=150),
     }
@@ -1326,7 +1337,8 @@ def get_sales_forecast():
         return jsonify({"error": "Not enough data for forecast"}), 400
 
     try:
-        X = frame[["day_index"]].to_numpy()
+        features = ["day_index", "day_of_week", "TotalUnitsSold", "AvgUnitPrice"]
+        X = frame[features].to_numpy()
         y = frame["TotalRevenue"].to_numpy()
         split_index = max(int(len(frame) * 0.8), len(frame) - 5)
         X_train, X_test = X[:split_index], X[split_index:]
@@ -1343,22 +1355,36 @@ def get_sales_forecast():
         selected_model = results[selected_name]["model"]
         selected_mae = results[selected_name]["mae"]
 
+        # Train on full dataset
         selected_model.fit(X, y)
+
+        # Estimate expected daily units sold and average unit price for future projection
+        avg_recent_units = frame["TotalUnitsSold"].tail(14).mean()
+        avg_recent_price = frame["AvgUnitPrice"].tail(14).mean()
+
         future_days = 30
-        future_index = np.arange(len(frame), len(frame) + future_days).reshape(-1, 1)
-        forecast_values = selected_model.predict(future_index)
         last_date = frame["Date"].iloc[-1]
-        forecast_dates = pd.to_datetime(last_date) + pd.to_timedelta(np.arange(1, future_days + 1), unit="d")
+        future_dates = pd.to_datetime(last_date) + pd.to_timedelta(np.arange(1, future_days + 1), unit="d")
+
+        future_features = []
+        for i, f_date in enumerate(future_dates):
+            next_day_index = len(frame) + i
+            next_day_of_week = f_date.dayofweek
+            future_features.append([next_day_index, next_day_of_week, avg_recent_units, avg_recent_price])
+
+        future_X = np.array(future_features)
+        forecast_values = selected_model.predict(future_X)
 
         forecast_data = [
-            {"date": date.strftime("%Y-%m-%d"), "forecast": round(float(value), 2)}
-            for date, value in zip(forecast_dates, forecast_values)
+            {"date": date.strftime("%Y-%m-%d"), "forecast": round(max(0, float(value)), 2)}
+            for date, value in zip(future_dates, forecast_values)
         ]
         return jsonify(
             {
                 "forecast": forecast_data,
                 "mae": round(float(selected_mae), 2),
                 "model_used": selected_name,
+                "features_used": features,
             }
         )
     except Exception as exc:
