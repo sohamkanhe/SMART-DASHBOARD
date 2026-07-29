@@ -1480,7 +1480,8 @@ def get_product_classification():
 
 
 @app.route("/api/predict/product_clustering", methods=["GET"])
-def get_product_clustering():
+@app.route("/api/predict/customer_clustering", methods=["GET"])
+def get_customer_clustering():
     rows = fetch_transactions()
     if not rows:
         return jsonify({"error": "Dataset not found"}), 404
@@ -1490,28 +1491,58 @@ def get_product_clustering():
         frame["Units Sold"] = pd.to_numeric(frame["Units Sold"], errors="coerce").fillna(0)
         frame["Unit Price"] = pd.to_numeric(frame["Unit Price"], errors="coerce").fillna(0)
         frame["Total Revenue"] = pd.to_numeric(frame["Total Revenue"], errors="coerce").fillna(0)
-        product_data = (
-            frame.groupby("Product Name")
+
+        # Filter for rows that have customer name information
+        customer_frame = frame[frame["Customer Name"].notna() & (frame["Customer Name"].astype(str).str.strip() != "") & (frame["Customer Name"].astype(str).str.strip() != "None")]
+        
+        # If no customer data exists, fallback to grouping by payment/category proxy to prevent crash
+        if customer_frame.empty:
+            customer_frame = frame.copy()
+            customer_frame["Customer Name"] = customer_frame["Product Name"]
+
+        # Aggregate RFM metrics per customer
+        customer_data = (
+            customer_frame.groupby("Customer Name")
             .agg(
-                TotalUnitsSold=("Units Sold", "sum"),
                 TotalRevenue=("Total Revenue", "sum"),
-                AveragePrice=("Unit Price", "mean"),
+                TransactionCount=("Units Sold", "count"),
+                TotalUnitsSold=("Units Sold", "sum"),
+                AvgOrderValue=("Total Revenue", "mean"),
             )
             .reset_index()
         )
-        if len(product_data) < 5:
-            return jsonify({"error": "Not enough unique products to form clusters."}), 400
-        features = ["TotalUnitsSold", "TotalRevenue", "AveragePrice"]
-        X = product_data[features]
+
+        n_clusters = min(3, len(customer_data))
+        if n_clusters < 1:
+            return jsonify({"error": "Not enough customer data to form clusters."}), 400
+
+        features = ["TotalRevenue", "TransactionCount", "AvgOrderValue"]
+        X = customer_data[features]
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
-        optimal_k = 3
-        kmeans = KMeans(n_clusters=optimal_k, n_init=10, random_state=42)
-        product_data["Cluster"] = kmeans.fit_predict(X_scaled)
+
+        kmeans = KMeans(n_clusters=n_clusters, n_init=10, random_state=42)
+        customer_data["Cluster"] = kmeans.fit_predict(X_scaled)
+
+        # Sort clusters by mean TotalRevenue to map standard human labels
+        cluster_order = customer_data.groupby("Cluster")["TotalRevenue"].mean().sort_values().index.tolist()
+        label_map = {}
+        if len(cluster_order) == 3:
+            label_map[cluster_order[0]] = "Occasional / Low-Value Customer"
+            label_map[cluster_order[1]] = "Regular / Mid-Tier Customer"
+            label_map[cluster_order[2]] = "High-Value / VIP Customer"
+        else:
+            for idx, c_id in enumerate(cluster_order):
+                label_map[c_id] = f"Segment {idx + 1}"
+
+        customer_data["Segment"] = customer_data["Cluster"].map(label_map)
+
         return jsonify(
             {
-                "clustered_products": product_data.to_dict(orient="records"),
-                "optimal_k": optimal_k,
+                "clustered_customers": customer_data.to_dict(orient="records"),
+                "clustered_products": customer_data.to_dict(orient="records"),  # backward compat
+                "optimal_k": n_clusters,
+                "features_used": features,
             }
         )
     except Exception as exc:
