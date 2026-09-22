@@ -1,5 +1,8 @@
 # Smart Dashboard
 
+![CI Status](https://github.com/sohamkanhe/SMART-DASHBOARD/actions/workflows/ci.yml/badge.svg)
+![CD Status](https://github.com/sohamkanhe/SMART-DASHBOARD/actions/workflows/cd.yml/badge.svg)
+
 A shopkeeper dashboard with MySQL-backed products and transactions, inventory CRUD, customer-aware sales tracking, and a Gemini-powered Text-to-SQL assistant built with LangChain and LangGraph.
 
 ## What it does
@@ -113,9 +116,22 @@ docker compose up --build
 - `GET /api/predict/product_clustering`
 - `GET|POST /api/assistant/query`
 
+## CI/CD Pipeline
+
+This project includes GitHub Actions workflows for continuous integration and automated deployment:
+
+- **CI Workflow (`.github/workflows/ci.yml`)**:
+  - **Frontend**: Runs ESLint and Vite build for the React app.
+  - **Backend**: Runs Ruff linter and Pytest suite against a live MySQL 8 service container.
+  - **Docker**: Validates `docker-compose.yml` and builds client & server container images.
+  - **Kubernetes**: Validates K8s manifests in `k8s/` using `kubeconform`.
+- **CD Workflow (`.github/workflows/cd.yml`)**:
+  - Automatically builds and pushes production Docker images to GitHub Container Registry (`ghcr.io/sohamkanhe/smart-dashboard-client` and `ghcr.io/sohamkanhe/smart-dashboard-server`) on merges to `main` or version tags (`v*.*.*`).
+
 ## Notes
 
 - The assistant answers by generating SQL and querying MySQL.
 - If you want Gemini answers, put `GEMINI_API_KEY` in `server/.env`, export it in your shell, or pass it through Docker Compose before starting the backend.
 - Razorpay secrets should stay on the backend. Only the public `RAZORPAY_KEY_ID` / `VITE_RAZORPAY_KEY_ID` should be used in the frontend when you add payment UI.
 - Inventory stock is editable manually in the Inventory page.
+
